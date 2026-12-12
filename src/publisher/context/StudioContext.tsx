@@ -4,6 +4,8 @@ import type {
   Reel, 
   Batch, 
   FacebookPage, 
+  YouTubeChannel,
+  TikTokAccount,
   ActivityLog, 
   ScheduleEvent, 
   ActiveNavTab,
@@ -14,7 +16,6 @@ import {
   clearStudioStorage 
 } from '../services/storageService';
 import {
-  INITIAL_FACEBOOK_PAGES,
   USER_META_CONFIG
 } from '../data/mockData';
 import { 
@@ -42,6 +43,8 @@ interface StudioContextType {
   reels: Reel[];
   batches: Batch[];
   pages: FacebookPage[];
+  youtubeChannels: YouTubeChannel[];
+  tiktokAccounts: TikTokAccount[];
   activityLogs: ActivityLog[];
   scheduleEvents: ScheduleEvent[];
   selectedReelIds: string[];
@@ -115,6 +118,13 @@ interface StudioContextType {
   deletePage: (pageId: string) => void;
   importFetchedPages: (pages: MetaFetchedPage[], allDiscoveredPages?: MetaFetchedPage[]) => void;
   
+  // Custom YouTube & TikTok Channel Management
+  addYouTubeChannel: (channel: Partial<YouTubeChannel>) => void;
+  updateYouTubeChannel: (channelId: string, updates: Partial<YouTubeChannel>) => void;
+  deleteYouTubeChannel: (channelId: string) => void;
+  addTikTokAccount: (account: Partial<TikTokAccount>) => void;
+  deleteTikTokAccount: (accountId: string) => void;
+
   generateSampleBatch: (count: number) => void;
   resetAllData: () => void;
   showToast: (message: string, type?: 'success' | 'info' | 'error' | 'warning') => void;
@@ -127,6 +137,8 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [reels, setReels] = useState<Reel[]>(initial.reels);
   const [batches, setBatches] = useState<Batch[]>(initial.batches);
   const [pages, setPages] = useState<FacebookPage[]>(initial.pages);
+  const [youtubeChannels, setYoutubeChannels] = useState<YouTubeChannel[]>(() => initial.youtubeChannels || []);
+  const [tiktokAccounts, setTiktokAccounts] = useState<TikTokAccount[]>(() => initial.tiktokAccounts || []);
   const [activityLogs, setActivityLogs] = useState<ActivityLog[]>(initial.activityLogs);
   const [scheduleEvents, setScheduleEvents] = useState<ScheduleEvent[]>(initial.scheduleEvents);
   const [selectedReelIds, setSelectedReelIds] = useState<string[]>([]);
@@ -155,14 +167,10 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isWorkerRunning, setIsWorkerRunning] = useState(true);
   const [toast, setToast] = useState<ToastInfo | null>(null);
 
-  // Ensure initial pages exist on first load and auto-detect connected Instagram accounts
+  // Auto-detect connected Instagram accounts for configured Facebook pages
   useEffect(() => {
-    if (!pages || pages.length === 0) {
-      setPages(INITIAL_FACEBOOK_PAGES);
-      return;
-    }
+    if (!pages || pages.length === 0) return;
 
-    // Auto-detect Instagram profile for pages missing instagramBusinessAccount
     pages.forEach((p) => {
       if ((p.pageNumericId || p.id) && p.accessToken && !p.instagramBusinessAccount) {
         const pid = p.pageNumericId || (p.id.startsWith('fb-page-') ? p.id.replace('fb-page-', '') : p.id);
@@ -189,13 +197,15 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         reels,
         batches,
         pages,
+        youtubeChannels,
+        tiktokAccounts,
         activityLogs,
         scheduleEvents,
       });
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [reels, batches, pages, activityLogs, scheduleEvents]);
+  }, [reels, batches, pages, youtubeChannels, tiktokAccounts, activityLogs, scheduleEvents]);
 
   const showToast = (message: string, type: 'success' | 'info' | 'error' | 'warning' = 'success') => {
     const id = Date.now().toString();
@@ -1322,11 +1332,70 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   };
 
+  // ── YouTube Channel Management ─────────────────────────────────────
+  const addYouTubeChannel = (channelData: Partial<YouTubeChannel>) => {
+    const title = channelData.title?.trim() || 'My YouTube Channel';
+    const cleanHandle = channelData.handle?.trim() || (channelData.customUrl ? channelData.customUrl.replace(/^.*@/, '@') : `@${title.toLowerCase().replace(/[^a-z0-9]/g, '_')}`);
+    const newChannel: YouTubeChannel = {
+      id: channelData.id || `yt-channel-${Date.now()}`,
+      title,
+      handle: cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`,
+      customUrl: channelData.customUrl || (cleanHandle.startsWith('@') ? `https://youtube.com/${cleanHandle}` : ''),
+      subscriberCount: channelData.subscriberCount || 0,
+      avatarUrl: channelData.avatarUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80',
+      status: 'CONNECTED',
+      privacyDefault: channelData.privacyDefault || 'public',
+      accessToken: channelData.accessToken || '',
+      queuedCount: 0,
+      publishedTodayCount: 0,
+      totalPublished: 0,
+    };
+    setYoutubeChannels((prev) => [...prev, newChannel]);
+    showToast(`Added YouTube Channel "${newChannel.title}"`, 'success');
+  };
+
+  const updateYouTubeChannel = (channelId: string, updates: Partial<YouTubeChannel>) => {
+    setYoutubeChannels((prev) =>
+      prev.map((ch) => (ch.id === channelId ? { ...ch, ...updates } : ch))
+    );
+    showToast('YouTube channel updated', 'success');
+  };
+
+  const deleteYouTubeChannel = (channelId: string) => {
+    setYoutubeChannels((prev) => prev.filter((ch) => ch.id !== channelId));
+    showToast('YouTube channel removed from Studio', 'info');
+  };
+
+  // ── TikTok Account Management ──────────────────────────────────────
+  const addTikTokAccount = (accountData: Partial<TikTokAccount>) => {
+    const rawUsername = accountData.username?.trim().replace(/^@/, '') || 'quran_creator';
+    const newAccount: TikTokAccount = {
+      id: accountData.id || `tiktok-${Date.now()}`,
+      username: rawUsername,
+      displayName: accountData.displayName?.trim() || `@${rawUsername}`,
+      avatarUrl: accountData.avatarUrl || 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=150&auto=format&fit=crop&q=80',
+      status: 'CONNECTED',
+      accessToken: accountData.accessToken || '',
+      queuedCount: 0,
+      publishedTodayCount: 0,
+      totalPublished: 0,
+    };
+    setTiktokAccounts((prev) => [...prev, newAccount]);
+    showToast(`Added TikTok Account "@${rawUsername}"`, 'success');
+  };
+
+  const deleteTikTokAccount = (accountId: string) => {
+    setTiktokAccounts((prev) => prev.filter((acc) => acc.id !== accountId));
+    showToast('TikTok account removed from Studio', 'info');
+  };
+
   const resetAllData = () => {
     const reset = clearStudioStorage();
     setReels(reset.reels);
     setBatches(reset.batches);
     setPages(reset.pages);
+    setYoutubeChannels(reset.youtubeChannels || []);
+    setTiktokAccounts(reset.tiktokAccounts || []);
     setActivityLogs(reset.activityLogs);
     setScheduleEvents(reset.scheduleEvents);
     setSelectedReelIds([]);
@@ -1501,6 +1570,14 @@ export const StudioProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         deletePage,
         importFetchedPages,
         
+        youtubeChannels,
+        tiktokAccounts,
+        addYouTubeChannel,
+        updateYouTubeChannel,
+        deleteYouTubeChannel,
+        addTikTokAccount,
+        deleteTikTokAccount,
+
         generateSampleBatch,
         resetAllData,
         showToast,

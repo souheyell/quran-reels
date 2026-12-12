@@ -1,11 +1,11 @@
-# Islamic Reels Creator & Bulk Publisher Studio 🎬📖✨
+# quran-reels
 
 <div align="center">
 
 [![Release](https://img.shields.io/badge/Release-v1.2.0-D4AF37?style=for-the-badge&logo=android&logoColor=white)](https://github.com/souheyell/quran-reels/releases/tag/v1.2.0)
 [![Download APK](https://img.shields.io/badge/Download_APK-v1.2.0_(30MB)-10b981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/souheyell/quran-reels/releases/download/v1.2.0/quran-reels-creator.apk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8?style=for-the-badge)](LICENSE)
-[![Tests: 131 Passing](https://img.shields.io/badge/Tests-131_Passing-10b981?style=for-the-badge&logo=vitest&logoColor=white)](https://github.com/souheyell/quran-reels)
+[![Tests: 137 Passing](https://img.shields.io/badge/Tests-137_Passing-10b981?style=for-the-badge&logo=vitest&logoColor=white)](https://github.com/souheyell/quran-reels)
 
 </div>
 

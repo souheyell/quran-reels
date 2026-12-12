@@ -113,3 +113,46 @@ export function makeRtlSafe(text: string): string {
 export function prepareText(text: string, rtl: boolean): string {
   return rtl ? makeRtlSafe(text) : text
 }
+
+const MAX_LAYOUT_CACHE = 64
+const layoutCache = new Map<string, { size: number; lines: WrappedLine[] }>()
+
+/**
+ * Memoized wrapper around `fitFontSize` for per-frame rendering/export loops
+ * where text, font, and bounding box stay constant across hundreds of frames.
+ */
+export function fitFontSizeCached(
+  cacheKey: string,
+  text: string,
+  maxWidth: number,
+  maxHeight: number,
+  baseSize: number,
+  measure: (s: string, size: number) => number,
+  lineHeight: number,
+  minSize: number,
+): { size: number; lines: WrappedLine[] } {
+  const hit = layoutCache.get(cacheKey)
+  if (hit) {
+    layoutCache.delete(cacheKey)
+    layoutCache.set(cacheKey, hit)
+    return hit
+  }
+
+  const computed = fitFontSize(text, maxWidth, maxHeight, baseSize, measure, lineHeight, minSize)
+  if (layoutCache.size >= MAX_LAYOUT_CACHE) {
+    const oldestKey = layoutCache.keys().next().value
+    if (oldestKey !== undefined) {
+      layoutCache.delete(oldestKey)
+    }
+  }
+  layoutCache.set(cacheKey, computed)
+  return computed
+}
+
+export function clearTextLayoutCache(): void {
+  layoutCache.clear()
+}
+
+export function getTextLayoutCacheSize(): number {
+  return layoutCache.size
+}

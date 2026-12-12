@@ -165,6 +165,90 @@ export function BulkCreateModal({
   const [reciterStrategy, setReciterStrategy] = useState<ReciterStrategy>('selected')
   const [bulkReciterId, setBulkReciterId] = useState<string>(reciterId || 'ar.alafasy')
 
+  // Target Destination & Social Branding / Copyright
+  const [targetPlatform, setTargetPlatform] = useState<'youtube' | 'instagram' | 'facebook' | 'tiktok' | 'all'>('youtube')
+  const [selectedChannelId, setSelectedChannelId] = useState<string>('')
+  const [embedCopyright, setEmbedCopyright] = useState<boolean>(true)
+  const [copyrightIcon, setCopyrightIcon] = useState<ReelConfig['footer']['icon']>('youtube')
+  const [copyrightText, setCopyrightText] = useState<string>('')
+  const [copyrightOpacity, setCopyrightOpacity] = useState<number>(0.85)
+  const [copyrightFontSize, setCopyrightFontSize] = useState<number>(26)
+
+  // Auto-sync copyright branding whenever target platform changes
+  useEffect(() => {
+    if (targetPlatform === 'youtube') {
+      setCopyrightIcon('youtube');
+      const yt = (studio?.youtubeChannels || [])[0];
+      if (yt) {
+        setSelectedChannelId(yt.id);
+        setCopyrightText(yt.handle || yt.title);
+      } else {
+        setSelectedChannelId('');
+        if (!copyrightText || copyrightText.includes('@quran') || copyrightText.includes('Page')) {
+          setCopyrightText('@QuranShorts');
+        }
+      }
+    } else if (targetPlatform === 'instagram') {
+      setCopyrightIcon('instagram');
+      const pageWithIg = (studio?.pages || []).find((p) => p.instagramBusinessAccount);
+      if (pageWithIg?.instagramBusinessAccount) {
+        setSelectedChannelId(pageWithIg.id);
+        setCopyrightText(`@${pageWithIg.instagramBusinessAccount.username}`);
+      } else {
+        setSelectedChannelId('');
+        if (!copyrightText || copyrightText.includes('Shorts')) {
+          setCopyrightText('@quran_reels');
+        }
+      }
+    } else if (targetPlatform === 'facebook') {
+      setCopyrightIcon('copyright');
+      const page = (studio?.pages || [])[0];
+      if (page) {
+        setSelectedChannelId(page.id);
+        setCopyrightText(page.name);
+      } else {
+        setSelectedChannelId('');
+        if (!copyrightText) setCopyrightText('Quran Reminders');
+      }
+    } else if (targetPlatform === 'tiktok') {
+      setCopyrightIcon('tiktok');
+      const tt = (studio?.tiktokAccounts || [])[0];
+      if (tt) {
+        setSelectedChannelId(tt.id);
+        setCopyrightText(`@${tt.username}`);
+      } else {
+        setSelectedChannelId('');
+        if (!copyrightText) setCopyrightText('@quran_tiktok');
+      }
+    } else {
+      setCopyrightIcon('copyright');
+      if (!copyrightText) setCopyrightText('Quran Reflections');
+    }
+  }, [targetPlatform, studio?.youtubeChannels, studio?.pages, studio?.tiktokAccounts]);
+
+  const handleSelectChannel = (channelId: string) => {
+    setSelectedChannelId(channelId);
+    if (!channelId) return;
+
+    if (targetPlatform === 'youtube') {
+      const found = (studio?.youtubeChannels || []).find((c) => c.id === channelId);
+      if (found) setCopyrightText(found.handle || found.title);
+    } else if (targetPlatform === 'instagram') {
+      const found = (studio?.pages || []).find((p) => p.id === channelId);
+      if (found?.instagramBusinessAccount) {
+        setCopyrightText(`@${found.instagramBusinessAccount.username}`);
+      } else if (found) {
+        setCopyrightText(found.handle || found.name);
+      }
+    } else if (targetPlatform === 'facebook') {
+      const found = (studio?.pages || []).find((p) => p.id === channelId);
+      if (found) setCopyrightText(found.name);
+    } else if (targetPlatform === 'tiktok') {
+      const found = (studio?.tiktokAccounts || []).find((t) => t.id === channelId);
+      if (found) setCopyrightText(`@${found.username}`);
+    }
+  };
+
   // Available scenes memoized for the selectors
   const allAvailableScenes = useMemo(() => getAllAvailableScenes(), [])
   const availableVideos = useMemo(() => getAllStockVideoLoops(), [])
@@ -559,10 +643,21 @@ export function BulkCreateModal({
         }))
 
         try {
+          const bulkItemConfig: ReelConfig = {
+            ...baseConfig,
+            footer: {
+              enabled: embedCopyright && Boolean(copyrightText.trim()),
+              text: copyrightText.trim(),
+              icon: copyrightIcon,
+              opacity: copyrightOpacity,
+              fontSize: copyrightFontSize,
+            },
+          }
+
           const result = await renderBulkItem(
             item,
             i,
-            baseConfig,
+            bulkItemConfig,
             editionId,
             bulkReciterId,
             bgStrategy,
@@ -732,7 +827,28 @@ export function BulkCreateModal({
 
         // Seamless integration: Automatically populate Publishing Queue
         if (sourceResults.length > 0 && studio?.addReels) {
-          const defaultPageIds = studio.pages && studio.pages.length > 0 ? [studio.pages[0].id] : ['fb-page-ajr']
+          const assignedPlatforms: ('facebook' | 'instagram' | 'tiktok' | 'youtube')[] =
+            targetPlatform === 'all'
+              ? ['facebook', 'instagram', 'youtube', 'tiktok']
+              : [targetPlatform]
+
+          const defaultPageIds = studio.pages && studio.pages.length > 0 ? [studio.pages[0].id] : []
+          const assignedPageIds = selectedChannelId
+            ? [selectedChannelId]
+            : defaultPageIds
+
+          const socialCreditTag = copyrightText.trim()
+            ? targetPlatform === 'youtube'
+              ? `\n\n▶ Subscribe: ${copyrightText}`
+              : targetPlatform === 'instagram' || targetPlatform === 'tiktok'
+                ? `\n\n✨ Follow ${copyrightText}`
+                : `\n\n© ${copyrightText}`
+            : ''
+
+          const defaultHashtags = targetPlatform === 'youtube'
+            ? ['#Shorts', '#Quran', '#QuranShorts', '#Tilawah']
+            : ['#Quran', '#IslamicReels', '#Tilawah', '#Ajr']
+
           const newReels = sourceResults.map((resItem, idx) => {
             const v0 = resItem.verses[0]
             const vLast = resItem.verses[resItem.verses.length - 1]
@@ -760,10 +876,10 @@ export function BulkCreateModal({
               status: 'READY' as const,
               uploadProgress: 0,
               captionArabic: resItem.verses.map((v) => v.arabic).join(' ۝ '),
-              captionEnglish: resItem.caption || resItem.verses.map((v) => v.translation).join(' '),
-              hashtags: ['#Quran', '#IslamicReels', `#Surah${surahName.replace(/[^a-zA-Z0-9]/g, '')}`, '#Tilawah', '#Ajr'],
-              targetPageIds: defaultPageIds,
-              targetPlatforms: ['facebook', 'instagram'] as ('facebook' | 'instagram')[],
+              captionEnglish: (resItem.caption || resItem.verses.map((v) => v.translation).join(' ')) + socialCreditTag,
+              hashtags: [`#Surah${surahName.replace(/[^a-zA-Z0-9]/g, '')}`, ...defaultHashtags],
+              targetPageIds: assignedPageIds,
+              targetPlatforms: assignedPlatforms,
               audioLufs: -14.0,
               audioNormalized: true,
               videoValid: true,
@@ -1298,6 +1414,210 @@ export function BulkCreateModal({
                 </label>
               </div>
             )}
+
+            {/* Target Destination Strategy Row */}
+            <div className="bulk-strategy-row">
+              <div className="strategy-label">
+                <span className="strategy-icon">🎯</span> Destination:
+              </div>
+              <div className="strategy-buttons">
+                <button
+                  type="button"
+                  className={`strategy-btn ${targetPlatform === 'youtube' ? 'active' : ''}`}
+                  onClick={() => setTargetPlatform('youtube')}
+                  title="YouTube Shorts (9:16 vertical)"
+                >
+                  🔴 YouTube Shorts
+                </button>
+                <button
+                  type="button"
+                  className={`strategy-btn ${targetPlatform === 'instagram' ? 'active' : ''}`}
+                  onClick={() => setTargetPlatform('instagram')}
+                  title="Instagram Reels"
+                >
+                  📸 Instagram Reels
+                </button>
+                <button
+                  type="button"
+                  className={`strategy-btn ${targetPlatform === 'facebook' ? 'active' : ''}`}
+                  onClick={() => setTargetPlatform('facebook')}
+                  title="Facebook Reels"
+                >
+                  📘 Facebook Reels
+                </button>
+                <button
+                  type="button"
+                  className={`strategy-btn ${targetPlatform === 'tiktok' ? 'active' : ''}`}
+                  onClick={() => setTargetPlatform('tiktok')}
+                  title="TikTok Feed"
+                >
+                  🎵 TikTok
+                </button>
+                <button
+                  type="button"
+                  className={`strategy-btn ${targetPlatform === 'all' ? 'active' : ''}`}
+                  onClick={() => setTargetPlatform('all')}
+                  title="Multi-channel broadcast (all connected accounts)"
+                >
+                  🌐 All Platforms
+                </button>
+              </div>
+            </div>
+
+            {/* Channel Selection & Copyright Branding Box */}
+            <div className="bulk-branding-box">
+              <div className="bulk-branding-grid">
+                <label className="bulk-form-group">
+                  <span className="bulk-label-text">
+                    Target Channel / Page
+                  </span>
+                  <select
+                    className="bulk-select"
+                    value={selectedChannelId}
+                    onChange={(e) => handleSelectChannel(e.target.value)}
+                  >
+                    <option value="">Custom Handle / Generic Brand</option>
+                    {targetPlatform === 'youtube' &&
+                      (studio?.youtubeChannels || []).map((ch) => (
+                        <option key={ch.id} value={ch.id}>
+                          ▶ {ch.title} ({ch.handle || '@channel'})
+                        </option>
+                      ))}
+                    {targetPlatform === 'instagram' &&
+                      (studio?.pages || [])
+                        .filter((p) => p.instagramBusinessAccount)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            📷 @{p.instagramBusinessAccount?.username} ({p.name})
+                          </option>
+                        ))}
+                    {targetPlatform === 'facebook' &&
+                      (studio?.pages || []).map((p) => (
+                        <option key={p.id} value={p.id}>
+                          📘 {p.name} ({p.handle})
+                        </option>
+                      ))}
+                    {targetPlatform === 'tiktok' &&
+                      (studio?.tiktokAccounts || []).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          🎵 @{t.username} ({t.displayName})
+                        </option>
+                      ))}
+                    {targetPlatform === 'all' && (
+                      <>
+                        <optgroup label="YouTube Channels">
+                          {(studio?.youtubeChannels || []).map((ch) => (
+                            <option key={ch.id} value={ch.id}>
+                              ▶ {ch.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Facebook & Instagram Pages">
+                          {(studio?.pages || []).map((p) => (
+                            <option key={p.id} value={p.id}>
+                              📘 {p.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </>
+                    )}
+                  </select>
+                </label>
+
+                <label className="bulk-form-group">
+                  <span className="bulk-label-text">
+                    Watermark Handle / Page Name
+                  </span>
+                  <input
+                    type="text"
+                    className="bulk-input"
+                    value={copyrightText}
+                    onChange={(e) => setCopyrightText(e.target.value)}
+                    placeholder="e.g. @daily_quran or Channel Name"
+                  />
+                </label>
+              </div>
+
+              {/* Watermark Toggle and Details */}
+              <div className="bulk-branding-controls">
+                <label className="bulk-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={embedCopyright}
+                    onChange={(e) => setEmbedCopyright(e.target.checked)}
+                  />
+                  <span>
+                    <strong>Embed Platform Watermark on Reels</strong>
+                    <span className="bulk-subtext"> (Burns watermark handle onto video canvas at bottom)</span>
+                  </span>
+                </label>
+
+                {embedCopyright && (
+                  <div className="bulk-branding-options">
+                    <label className="bulk-inline-field">
+                      <span>Watermark Icon:</span>
+                      <select
+                        value={copyrightIcon}
+                        onChange={(e) => setCopyrightIcon(e.target.value as any)}
+                        className="bulk-select-sm"
+                      >
+                        <option value="youtube">YouTube (▶)</option>
+                        <option value="instagram">Instagram (@)</option>
+                        <option value="tiktok">TikTok (@)</option>
+                        <option value="copyright">Copyright (©)</option>
+                        <option value="none">Text Only</option>
+                      </select>
+                    </label>
+
+                    <label className="bulk-inline-field">
+                      <span>Opacity:</span>
+                      <input
+                        type="range"
+                        min={0.3}
+                        max={1.0}
+                        step={0.05}
+                        value={copyrightOpacity}
+                        onChange={(e) => setCopyrightOpacity(Number(e.target.value))}
+                        className="bulk-slider"
+                      />
+                      <span className="bulk-val-tag">{Math.round(copyrightOpacity * 100)}%</span>
+                    </label>
+
+                    <label className="bulk-inline-field">
+                      <span>Size:</span>
+                      <input
+                        type="range"
+                        min={18}
+                        max={42}
+                        step={2}
+                        value={copyrightFontSize}
+                        onChange={(e) => setCopyrightFontSize(Number(e.target.value))}
+                        className="bulk-slider"
+                      />
+                      <span className="bulk-val-tag">{copyrightFontSize}px</span>
+                    </label>
+
+                    {/* Live Preview Badge */}
+                    <div className="bulk-watermark-preview-pill">
+                      <span className="preview-label">Live Video Badge:</span>
+                      <span
+                        className="preview-badge"
+                        style={{
+                          opacity: copyrightOpacity,
+                          fontSize: `${Math.round(copyrightFontSize * 0.55)}px`,
+                        }}
+                      >
+                        {copyrightIcon === 'youtube' && '▶ '}
+                        {copyrightIcon === 'instagram' && !copyrightText.startsWith('@') && '@'}
+                        {copyrightIcon === 'tiktok' && !copyrightText.startsWith('@') && '@'}
+                        {copyrightIcon === 'copyright' && !copyrightText.startsWith('©') && '© '}
+                        {copyrightText || 'Your Brand'}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Live Batch Queue Dashboard */}

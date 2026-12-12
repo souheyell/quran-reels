@@ -1,3 +1,5 @@
+import { X, HeartHandshake } from 'lucide-react'
+
 interface AboutModalProps {
   isOpen: boolean
   onClose: () => void
@@ -46,14 +48,16 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
           }}
           aria-label="Close"
         >
-          ✕
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Centerpiece Emblem */}
         <div style={{ textAlign: 'center', marginBottom: '1.2rem' }}>
           <div
             style={{
-              display: 'inline-block',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.4rem',
               padding: '0.4rem 1rem',
               borderRadius: '20px',
               background: 'rgba(255, 215, 0, 0.12)',
@@ -64,7 +68,8 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
               marginBottom: '0.6rem',
             }}
           >
-            🤲 صدقة جارية إن شاء الله · Sadaqah Jariyah
+            <HeartHandshake className="w-4 h-4" aria-hidden="true" />
+            <span>صدقة جارية إن شاء الله · Sadaqah Jariyah</span>
           </div>
           <h2
             style={{

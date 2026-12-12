@@ -20,7 +20,7 @@ import { AboutModal } from './components/AboutModal'
 import { BulkCreateModal } from './components/BulkCreateModal'
 import { QuickWizardModal } from './components/QuickWizardModal'
 import { AutoUploadDock } from './components/AutoUploadDock'
-import { getRandomStockImage } from './api/unsplash'
+import { pickAntiAlgorithmDiscovery } from './lib/creativeMemory'
 import { loadSavedCustomFonts } from './lib/customFonts'
 import { getVaultMediaLiveUrl } from './lib/mediaDB'
 import {
@@ -31,7 +31,25 @@ import {
   type DecodedRecipe,
 } from './lib/recipeEngine'
 import { addGenerationToHistory } from './lib/storage'
-import { Play, Pause } from 'lucide-react'
+import {
+  Play,
+  Pause,
+  Palette,
+  Zap,
+  ListChecks,
+  Calendar,
+  FolderOpen,
+  Smartphone,
+  BarChart3,
+  Mic,
+  Bookmark,
+  Shuffle,
+  BookOpen,
+  Film,
+  PenTool,
+  Sparkles,
+  HeartHandshake,
+} from 'lucide-react'
 import { useStudio } from './publisher/context/StudioContext'
 import { OverviewStudio } from './publisher/components/dashboard/OverviewStudio'
 import { ReelQueueGrid } from './publisher/components/queue/ReelQueueGrid'
@@ -48,7 +66,6 @@ import { PublishReelModal } from './publisher/components/modals/PublishReelModal
 import { LocalFileExplorerModal } from './publisher/components/modals/LocalFileExplorerModal'
 import { ExportPacksView } from './components/ExportPacksView'
 import { Toast } from './publisher/components/shared/Toast'
-import type { ReelConfig } from './types'
 import './App.css'
 
 type StudioTab = 'verses' | 'media' | 'typography' | 'effects'
@@ -119,6 +136,7 @@ function App() {
   const {
     reels,
     pages,
+    youtubeChannels = [],
     isWorkerRunning,
     toggleWorker,
     activeTab: publisherActiveTab,
@@ -469,19 +487,9 @@ function App() {
   ])
 
   const handleRandomDiscovery = useCallback(async () => {
-    const randomBg = getRandomStockImage()
-    setBackgroundUrl(randomBg.full)
-
-    const cinematicMotions: ReelConfig['motion']['type'][] = [
-      'kenburns-zoom',
-      'kenburns-zoom-out',
-      'kenburns-pan',
-      'kenburns-drift-up',
-      'kenburns-drift-diagonal',
-      'kenburns-pulse',
-    ]
-    const randomMotion = cinematicMotions[Math.floor(Math.random() * cinematicMotions.length)]
-    setMotionType(randomMotion)
+    const { background, motionType } = pickAntiAlgorithmDiscovery()
+    setBackgroundUrl(background.full)
+    setMotionType(motionType)
 
     await verseLoader.loadRandom(undefined, config.text.secondaryEditionId)
   }, [setBackgroundUrl, setMotionType, verseLoader, config.text.secondaryEditionId])
@@ -539,7 +547,8 @@ function App() {
             onClick={() => setShowAbout(true)}
             title="صدقة جارية إن شاء الله · Click to view dedication"
           >
-            🤲 صدقة جارية
+            <HeartHandshake className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>صدقة جارية</span>
           </button>
         </div>
 
@@ -551,7 +560,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('creator')}
             title="Interactive 9:16 Canvas Studio (Verses, Audio, Motion, Effects, 4K Export)"
           >
-            <span className="tab-icon">🎨</span>
+            <Palette className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Canvas Studio</span>
           </button>
 
@@ -561,7 +570,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('bulk')}
             title="Bulk Batch Generator (Ramadan 30-Day Pack, Whole Surah Split, Thematic Packs)"
           >
-            <span className="tab-icon">⚡</span>
+            <Zap className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Bulk Generator</span>
           </button>
 
@@ -571,7 +580,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('queue')}
             title="Publisher Reel Queue (Audio Loudness Normalization, Captions & Meta Publishing)"
           >
-            <span className="tab-icon">📋</span>
+            <ListChecks className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Queue</span>
             {reels.length > 0 && (
               <span className="tab-badge badge-glow">{reels.length}</span>
@@ -584,7 +593,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('schedule')}
             title="1-Click Prayer Times Scheduling Engine (Fajr, Dhuhr, Asr, Maghrib, Isha)"
           >
-            <span className="tab-icon">📅</span>
+            <Calendar className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Scheduler</span>
           </button>
 
@@ -594,7 +603,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('exports')}
             title="Export Packs & Disk Library (Full Timestamps, Relative Dates, 1-Click Ingest)"
           >
-            <span className="tab-icon">📁</span>
+            <FolderOpen className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Export Packs</span>
           </button>
 
@@ -602,11 +611,13 @@ function App() {
             type="button"
             className={`workflow-tab-btn ${workflowMode === 'pages' ? 'active' : ''}`}
             onClick={() => handleSwitchWorkflow('pages')}
-            title="Connected Facebook Pages & Meta Accounts"
+            title="Connected YouTube Channels, Facebook Pages & Social Accounts"
           >
-            <span className="tab-icon">📱</span>
-            <span className="tab-label">Meta Channels</span>
-            {pages.length > 0 && <span className="tab-badge-subtle">{pages.length}</span>}
+            <Smartphone className="tab-icon w-4 h-4" aria-hidden="true" />
+            <span className="tab-label">Channels</span>
+            {(pages.length + youtubeChannels.length) > 0 && (
+              <span className="tab-badge-subtle">{pages.length + youtubeChannels.length}</span>
+            )}
           </button>
 
           <button
@@ -615,7 +626,7 @@ function App() {
             onClick={() => handleSwitchWorkflow('dashboard')}
             title="Publishing Performance Dashboard & Telemetry"
           >
-            <span className="tab-icon">📊</span>
+            <BarChart3 className="tab-icon w-4 h-4" aria-hidden="true" />
             <span className="tab-label">Overview</span>
           </button>
         </nav>
@@ -633,7 +644,8 @@ function App() {
             </span>
             <span className="telemetry-divider">·</span>
             <span className="telemetry-item reciter-pill">
-              🎙️ {verseLoader.reciterId.split('-')[0].replace('_', ' ')}
+              <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{verseLoader.reciterId.split('-')[0].replace('_', ' ')}</span>
             </span>
           </div>
         ) : (
@@ -666,7 +678,7 @@ function App() {
                 onClick={() => setShowQuickWizard(true)}
                 title="3-Step Rapid Reel Creator (Ayah -> Style -> 1080p Export)"
               >
-                <span className="btn-icon">⚡</span>
+                <Zap className="btn-icon w-3.5 h-3.5" aria-hidden="true" />
                 <span>Wizard</span>
               </button>
 
@@ -677,7 +689,7 @@ function App() {
                 onClick={() => setShowRecipeModal(true)}
                 title="View Recipe Code, Restore Saved Creations, or Browse History"
               >
-                <span className="btn-icon">🔖</span>
+                <Bookmark className="btn-icon w-3.5 h-3.5" aria-hidden="true" />
                 <span className="recipe-tag">{currentRecipeShortHash}</span>
               </button>
 
@@ -688,7 +700,7 @@ function App() {
                 onClick={handleRandomDiscovery}
                 title="Discover a random inspirational Quran ayah & background"
               >
-                <span className="btn-icon">🎲</span>
+                <Shuffle className="btn-icon w-3.5 h-3.5" aria-hidden="true" />
                 <span>Random</span>
               </button>
 
@@ -700,7 +712,7 @@ function App() {
                 disabled={exporting}
                 title="Fast 1080p MP4 Export"
               >
-                <span className="btn-icon">⚡</span>
+                <Zap className="btn-icon w-3.5 h-3.5" aria-hidden="true" />
                 {exporting ? `Exporting ${exportProgress}%` : 'Quick Export'}
               </button>
             </>
@@ -718,7 +730,7 @@ function App() {
                   color: isWorkerRunning ? '#34D399' : '#FBBF24',
                 }}
               >
-                {isWorkerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                {isWorkerRunning ? <Pause className="w-3.5 h-3.5" aria-hidden="true" /> : <Play className="w-3.5 h-3.5" aria-hidden="true" />}
                 <span>{isWorkerRunning ? 'Engine Live' : 'Engine Paused'}</span>
               </button>
 
@@ -729,7 +741,7 @@ function App() {
                 onClick={() => setShowQuickWizard(true)}
                 title="Create a new reel via Quick Wizard"
               >
-                <span className="btn-icon">⚡</span>
+                <Zap className="btn-icon w-3.5 h-3.5" aria-hidden="true" />
                 <span>Wizard</span>
               </button>
             </>
@@ -751,7 +763,8 @@ function App() {
               onClick={() => setActiveTab('verses')}
               title="Scripture, Verses & Reciters"
             >
-              <span>📖</span> Scripture
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Scripture</span>
             </button>
             <button
               type="button"
@@ -759,7 +772,8 @@ function App() {
               onClick={() => setActiveTab('media')}
               title="Footage & Background Layout"
             >
-              <span>🎬</span> Footage
+              <Film className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Footage</span>
             </button>
             <button
               type="button"
@@ -767,7 +781,8 @@ function App() {
               onClick={() => setActiveTab('typography')}
               title="Arabic & Translation Typography"
             >
-              <span>✒️</span> Style
+              <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Style</span>
             </button>
             <button
               type="button"
@@ -775,7 +790,8 @@ function App() {
               onClick={() => setActiveTab('effects')}
               title="Visual Effects & Waveforms"
             >
-              <span>✨</span> FX
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>FX</span>
             </button>
           </div>
 
@@ -1097,7 +1113,7 @@ function App() {
       {/* ── Share & Action Toast Notification ───────────────────── */}
       {shareToast && (
         <div className="share-toast-banner" role="status">
-          <span className="toast-icon">✨</span>
+          <Sparkles className="toast-icon w-4 h-4" aria-hidden="true" />
           <span className="toast-text">{shareToast}</span>
         </div>
       )}

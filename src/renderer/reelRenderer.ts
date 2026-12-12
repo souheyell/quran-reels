@@ -6,7 +6,7 @@ import { drawWaveform } from './waveform'
 import { drawCountdown } from './countdown'
 import { drawMushafPage } from './mushafLayout'
 import { drawHolyQuranPaper } from './holyQuranPaper'
-import { fitFontSize, isRtl, prepareText } from './textLayout'
+import { fitFontSizeCached, isRtl, prepareText } from './textLayout'
 import { DEFAULT_BACKGROUND_URL } from '../api/unsplash'
 import {
   getSurahCalligraphyImage,
@@ -174,7 +174,9 @@ export function drawVerse(
   }
 
   const maxArabicHeight = height * 0.45
-  const arabicLines = fitFontSize(
+  const arabicCacheKey = `ar|${displayArabic}|${text.arabicFont}|${text.arabicSize}|${width}x${height}`
+  const arabicLines = fitFontSizeCached(
+    arabicCacheKey,
     displayArabic,
     maxWidth,
     maxArabicHeight,
@@ -184,10 +186,12 @@ export function drawVerse(
     Math.max(8, Math.floor(text.arabicSize * scale * 0.55)),
   )
 
-  let translationLines: ReturnType<typeof fitFontSize> | null = null
+  let translationLines: ReturnType<typeof fitFontSizeCached> | null = null
   if (text.showTranslation) {
     const maxTranslationHeight = height * 0.28
-    translationLines = fitFontSize(
+    const trCacheKey = `tr|${verse.translation}|${text.translationFont}|${text.translationSize}|${width}x${height}`
+    translationLines = fitFontSizeCached(
+      trCacheKey,
       verse.translation,
       maxWidth,
       maxTranslationHeight,
@@ -553,7 +557,7 @@ function drawFooterBranding(
     displayLabel = `@${displayLabel}`
   } else if (footer.icon === 'tiktok' && !displayLabel.startsWith('TikTok:') && !displayLabel.startsWith('@')) {
     displayLabel = `@${displayLabel}`
-  } else if (footer.icon === 'youtube' && !displayLabel.startsWith('YT:') && !displayLabel.startsWith('YouTube:')) {
+  } else if (footer.icon === 'youtube' && !displayLabel.startsWith('YT:') && !displayLabel.startsWith('YouTube:') && !displayLabel.startsWith('▶')) {
     displayLabel = `▶ ${displayLabel}`
   } else if (footer.icon === 'copyright' && !displayLabel.startsWith('©')) {
     displayLabel = `© ${displayLabel}`

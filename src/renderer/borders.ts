@@ -1,4 +1,5 @@
 import type { BorderType } from '../types'
+import { drawCachedStaticLayer } from './renderCache'
 
 function hexToRgba(hex: string, alpha: number): string {
   const normalized = hex.replace('#', '')
@@ -121,6 +122,23 @@ export function drawBorder(
 ): void {
   if (type === 'none' || opacity <= 0) return
 
+  const cacheKey = `border:${type}:${width}x${height}:${color}:${opacity.toFixed(3)}`
+  const drawnFromCache = drawCachedStaticLayer(ctx, cacheKey, width, height, (layerCtx) => {
+    renderBorderDirect(layerCtx, type, width, height, color, opacity)
+  })
+  if (!drawnFromCache) {
+    renderBorderDirect(ctx, type, width, height, color, opacity)
+  }
+}
+
+function renderBorderDirect(
+  ctx: CanvasRenderingContext2D,
+  type: BorderType,
+  width: number,
+  height: number,
+  color: string,
+  opacity: number,
+): void {
   ctx.save()
   const scale = width / 1080
   const margin = Math.round(36 * scale)

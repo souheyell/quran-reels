@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+import { Ban, BarChart3, Waves, Activity, Sparkles } from 'lucide-react'
 import type { WaveformType } from '../types'
 
 interface WaveformPanelProps {
@@ -9,12 +11,12 @@ interface WaveformPanelProps {
   onOpacity: (opacity: number) => void
 }
 
-const WAVEFORM_OPTIONS: Array<{ id: WaveformType; label: string; icon: string; desc: string }> = [
-  { id: 'none', label: 'None', icon: '⏹️', desc: 'No audio visualizer' },
-  { id: 'symmetric-bars', label: 'Symmetric Bars', icon: '📊', desc: 'Resonant frequency bars' },
-  { id: 'smooth-wave', label: 'Glowing Wave', icon: '🌊', desc: 'Fluid sine harmonic curve' },
-  { id: 'pulse-line', label: 'Voice Pulse', icon: '⚡', desc: 'Heartbeat presence line' },
-  { id: 'dots-matrix', label: 'Dots Matrix', icon: '✨', desc: 'Radiant frequency dots' },
+const WAVEFORM_OPTIONS: Array<{ id: WaveformType; label: string; Icon: LucideIcon; desc: string }> = [
+  { id: 'none', label: 'None', Icon: Ban, desc: 'No audio visualizer' },
+  { id: 'symmetric-bars', label: 'Symmetric Bars', Icon: BarChart3, desc: 'Resonant frequency bars' },
+  { id: 'smooth-wave', label: 'Glowing Wave', Icon: Waves, desc: 'Fluid sine harmonic curve' },
+  { id: 'pulse-line', label: 'Voice Pulse', Icon: Activity, desc: 'Heartbeat presence line' },
+  { id: 'dots-matrix', label: 'Dots Matrix', Icon: Sparkles, desc: 'Radiant frequency dots' },
 ]
 
 const QUICK_COLORS = [
@@ -38,18 +40,20 @@ export function WaveformPanel({
       <h2>Voice Audio Spectrum Visualizer</h2>
 
       <div className="motion-grid" style={{ marginBottom: '0.8rem' }}>
-        {WAVEFORM_OPTIONS.map((opt) => (
+        {WAVEFORM_OPTIONS.map(({ id, label, Icon, desc }) => (
           <button
-            key={opt.id}
+            key={id}
             type="button"
-            className={`motion-card ${waveformType === opt.id ? 'active' : ''}`}
-            onClick={() => onWaveformType(opt.id)}
-            title={opt.desc}
+            className={`motion-card ${waveformType === id ? 'active' : ''}`}
+            onClick={() => onWaveformType(id)}
+            title={desc}
           >
-            <span className="motion-icon">{opt.icon}</span>
+            <span className="motion-icon">
+              <Icon className="w-4 h-4" aria-hidden="true" />
+            </span>
             <div className="motion-info">
-              <span className="motion-title">{opt.label}</span>
-              <span className="motion-desc">{opt.desc}</span>
+              <span className="motion-title">{label}</span>
+              <span className="motion-desc">{desc}</span>
             </div>
           </button>
         ))}

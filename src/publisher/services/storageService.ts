@@ -1,26 +1,38 @@
-import type { Reel, Batch, FacebookPage, ActivityLog, ScheduleEvent } from '../types';
+import type { Reel, Batch, FacebookPage, YouTubeChannel, TikTokAccount, ActivityLog, ScheduleEvent } from '../types';
 import { 
   INITIAL_REELS, 
   INITIAL_BATCHES, 
   INITIAL_FACEBOOK_PAGES, 
+  INITIAL_YOUTUBE_CHANNELS,
   INITIAL_ACTIVITY_LOGS, 
   INITIAL_SCHEDULE_EVENTS 
 } from '../data/mockData';
 
-const CURRENT_STORAGE_KEY = 'REELS_BULK_QURAN_STATE_V7_MULTI_PAGES';
+const CURRENT_STORAGE_KEY = 'REELS_BULK_QURAN_STATE_V8_CUSTOM_CHANNELS';
 const LEGACY_STORAGE_KEYS = [
   'REELS_BULK_QURAN_STATE_V1',
   'REELS_BULK_QURAN_STATE_V2_LIVE',
   'REELS_BULK_QURAN_STATE_V3_AJR_ONLY',
   'REELS_BULK_QURAN_STATE_V4_AJR_ONLY',
   'REELS_BULK_QURAN_STATE_V5_LIVE_PAGE_TOKEN',
-  'REELS_BULK_QURAN_STATE_V6_EXTENDED_TOKEN'
+  'REELS_BULK_QURAN_STATE_V6_EXTENDED_TOKEN',
+  'REELS_BULK_QURAN_STATE_V7_MULTI_PAGES'
 ];
+
+// Dummy page IDs to strip completely
+const DUMMY_PAGE_IDS = new Set([
+  'fb-page-109823471829301',
+  'fb-page-204859182746193',
+  'fb-page-305928174829104',
+  'fb-page-409182736192830'
+]);
 
 export interface PersistedStudioState {
   reels: Reel[];
   batches: Batch[];
   pages: FacebookPage[];
+  youtubeChannels: YouTubeChannel[];
+  tiktokAccounts: TikTokAccount[];
   activityLogs: ActivityLog[];
   scheduleEvents: ScheduleEvent[];
   lastSavedAt: string;
@@ -28,6 +40,17 @@ export interface PersistedStudioState {
 
 export const loadStudioState = (): PersistedStudioState => {
   try {
+    // Check for V8 state
+    let raw = localStorage.getItem(CURRENT_STORAGE_KEY);
+    
+    // If V8 not found, try migrating from V7
+    if (!raw) {
+      const v7Raw = localStorage.getItem('REELS_BULK_QURAN_STATE_V7_MULTI_PAGES');
+      if (v7Raw) {
+        raw = v7Raw;
+      }
+    }
+
     // Purge legacy storage keys
     LEGACY_STORAGE_KEYS.forEach((key) => {
       try {
@@ -35,12 +58,13 @@ export const loadStudioState = (): PersistedStudioState => {
       } catch (_) {}
     });
 
-    const raw = localStorage.getItem(CURRENT_STORAGE_KEY);
     if (!raw) {
       const freshState: PersistedStudioState = {
         reels: INITIAL_REELS,
         batches: INITIAL_BATCHES,
         pages: INITIAL_FACEBOOK_PAGES,
+        youtubeChannels: INITIAL_YOUTUBE_CHANNELS,
+        tiktokAccounts: [],
         activityLogs: INITIAL_ACTIVITY_LOGS,
         scheduleEvents: INITIAL_SCHEDULE_EVENTS,
         lastSavedAt: new Date().toISOString(),
@@ -49,55 +73,38 @@ export const loadStudioState = (): PersistedStudioState => {
       return freshState;
     }
 
-    const parsed = JSON.parse(raw) as PersistedStudioState;
+    const parsed = JSON.parse(raw) as Partial<PersistedStudioState>;
 
-    // Validate that pages array is present and populated against allowed initial demo pages or valid pages
-    const validPageIds = new Set(INITIAL_FACEBOOK_PAGES.map((p) => p.id));
-    const cleanParsedPages = (Array.isArray(parsed.pages) && parsed.pages.length > 0 ? parsed.pages : [])
-      .filter((p) => validPageIds.has(p.id) || (p.id.startsWith('fb-page-') && !p.id.includes('1217') && !p.id.includes('2052')));
+    // Filter out dummy pages
+    const rawPages = Array.isArray(parsed.pages) ? parsed.pages : [];
+    const cleanPages = rawPages.filter(
+      (p) => !DUMMY_PAGE_IDS.has(p.id) && !p.id.includes('1217') && !p.id.includes('2052')
+    );
 
-    const storedPages = cleanParsedPages.length > 0
-      ? cleanParsedPages
-      : INITIAL_FACEBOOK_PAGES;
+    const cleanYouTube = Array.isArray(parsed.youtubeChannels) ? parsed.youtubeChannels : [];
+    const cleanTikTok = Array.isArray(parsed.tiktokAccounts) ? parsed.tiktokAccounts : [];
 
-    // Merge any missing pages from INITIAL_FACEBOOK_PAGES into storedPages
-    const existingIds = new Set(storedPages.map((p) => p.pageNumericId || p.id));
-    const mergedPages = [...storedPages];
-    for (const initPage of INITIAL_FACEBOOK_PAGES) {
-      const hasPage = (initPage.pageNumericId ? existingIds.has(initPage.pageNumericId) : false) || existingIds.has(initPage.id);
-      if (!hasPage) {
-        mergedPages.push(initPage);
-      }
-    }
-
-    // Backfill connected Instagram account if missing
-    const validatedPages = mergedPages.map((p) => {
-      const matchInit = INITIAL_FACEBOOK_PAGES.find(
-        (ip) => ip.pageNumericId === p.pageNumericId || ip.id === p.id
-      );
-      if (matchInit?.instagramBusinessAccount && !p.instagramBusinessAccount) {
-        return {
-          ...p,
-          instagramBusinessAccount: matchInit.instagramBusinessAccount,
-        };
-      }
-      return p;
-    });
-
-    return {
+    const loadedState: PersistedStudioState = {
       reels: Array.isArray(parsed.reels) ? parsed.reels : INITIAL_REELS,
       batches: Array.isArray(parsed.batches) ? parsed.batches : INITIAL_BATCHES,
-      pages: validatedPages,
+      pages: cleanPages,
+      youtubeChannels: cleanYouTube,
+      tiktokAccounts: cleanTikTok,
       activityLogs: Array.isArray(parsed.activityLogs) ? parsed.activityLogs : INITIAL_ACTIVITY_LOGS,
       scheduleEvents: Array.isArray(parsed.scheduleEvents) ? parsed.scheduleEvents : INITIAL_SCHEDULE_EVENTS,
       lastSavedAt: parsed.lastSavedAt || new Date().toISOString(),
     };
+
+    saveStudioState(loadedState);
+    return loadedState;
   } catch (err) {
     console.warn('Failed to load state from localStorage, resetting to defaults:', err);
     return {
       reels: INITIAL_REELS,
       batches: INITIAL_BATCHES,
-      pages: INITIAL_FACEBOOK_PAGES,
+      pages: [],
+      youtubeChannels: [],
+      tiktokAccounts: [],
       activityLogs: INITIAL_ACTIVITY_LOGS,
       scheduleEvents: INITIAL_SCHEDULE_EVENTS,
       lastSavedAt: new Date().toISOString(),
@@ -116,6 +123,8 @@ export const saveStudioState = (state: Omit<PersistedStudioState, 'lastSavedAt'>
     const payload: PersistedStudioState = {
       ...state,
       reels: sanitizedReels as Reel[],
+      youtubeChannels: state.youtubeChannels || [],
+      tiktokAccounts: state.tiktokAccounts || [],
       lastSavedAt: new Date().toISOString(),
     };
     localStorage.setItem(CURRENT_STORAGE_KEY, JSON.stringify(payload));
@@ -134,7 +143,9 @@ export const clearStudioStorage = (): PersistedStudioState => {
   return {
     reels: INITIAL_REELS,
     batches: INITIAL_BATCHES,
-    pages: INITIAL_FACEBOOK_PAGES,
+    pages: [],
+    youtubeChannels: [],
+    tiktokAccounts: [],
     activityLogs: INITIAL_ACTIVITY_LOGS,
     scheduleEvents: INITIAL_SCHEDULE_EVENTS,
     lastSavedAt: new Date().toISOString(),

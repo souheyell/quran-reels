@@ -1,4 +1,23 @@
 import { useState, useEffect, useMemo } from 'react'
+import {
+  Bookmark,
+  X,
+  ClipboardList,
+  Clock,
+  Star,
+  Download,
+  Copy,
+  Check,
+  Link2,
+  Save,
+  RotateCcw,
+  Trash2,
+  AlertTriangle,
+  Mic,
+  Maximize2,
+  Film,
+  Timer,
+} from 'lucide-react'
 import type { ReelConfig } from '../types'
 import {
   encodeRecipe,
@@ -169,7 +188,7 @@ export function RecipeModal({
       >
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <span style={{ fontSize: '1.4rem' }}>🔖</span>
+            <Bookmark className="w-5 h-5" style={{ color: '#fbbf24' }} aria-hidden="true" />
             <div>
               <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Recipe Codes &amp; Generation Vault</h2>
               <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
@@ -177,8 +196,8 @@ export function RecipeModal({
               </span>
             </div>
           </div>
-          <button type="button" className="btn-close" onClick={onClose}>
-            ✕
+          <button type="button" className="btn-close" onClick={onClose} aria-label="Close">
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -188,29 +207,37 @@ export function RecipeModal({
             type="button"
             className={`chip ${activeTab === 'current' ? 'active' : ''}`}
             onClick={() => setActiveTab('current')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            📋 Current Recipe
+            <ClipboardList className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Current Recipe</span>
           </button>
           <button
             type="button"
             className={`chip ${activeTab === 'history' ? 'active' : ''}`}
             onClick={() => setActiveTab('history')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            🕒 History ({historyList.length})
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>History ({historyList.length})</span>
           </button>
           <button
             type="button"
             className={`chip ${activeTab === 'vault' ? 'active' : ''}`}
             onClick={() => setActiveTab('vault')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            ⭐ Vault ({vaultList.length})
+            <Star className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Vault ({vaultList.length})</span>
           </button>
           <button
             type="button"
             className={`chip ${activeTab === 'import' ? 'active' : ''}`}
             onClick={() => setActiveTab('import')}
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            📥 Import Code
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Import Code</span>
           </button>
         </div>
 
@@ -230,8 +257,26 @@ export function RecipeModal({
                 <div style={{ fontSize: '1rem', fontWeight: 600, color: '#ffffff', marginBottom: '0.3rem' }}>
                   {currentSummary}
                 </div>
-                <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
-                  🎙️ {currentReciterId?.split('-')[0].replace('_', ' ') || 'Alafasy'} · 📐 {currentConfig.aspectRatio} · 🎥 {currentConfig.motion.type.replace('kenburns-', '')} · ⏱️ {currentConfig.countdown?.enabled ? currentConfig.countdown.style : 'No timer'}
+                <div style={{ fontSize: '0.78rem', color: '#94a3b8', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.45rem' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+                    {currentReciterId?.split('-')[0].replace('_', ' ') || 'Alafasy'}
+                  </span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    {currentConfig.aspectRatio}
+                  </span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Film className="w-3.5 h-3.5" aria-hidden="true" />
+                    {currentConfig.motion.type.replace('kenburns-', '')}
+                  </span>
+                  <span>·</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                    <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                    {currentConfig.countdown?.enabled ? currentConfig.countdown.style : 'No timer'}
+                  </span>
                 </div>
               </div>
 
@@ -243,7 +288,17 @@ export function RecipeModal({
                   onClick={handleCopyCode}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', fontSize: '0.85rem' }}
                 >
-                  {copiedCode ? '✅ Code Copied!' : '📋 Copy Recipe Code'}
+                  {copiedCode ? (
+                    <>
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      <span>Code Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" aria-hidden="true" />
+                      <span>Copy Recipe Code</span>
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -251,14 +306,25 @@ export function RecipeModal({
                   onClick={handleCopyLink}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', fontSize: '0.85rem' }}
                 >
-                  {copiedLink ? '✅ Link Copied!' : '🔗 Copy Share Link'}
+                  {copiedLink ? (
+                    <>
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      <span>Link Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Copy Share Link</span>
+                    </>
+                  )}
                 </button>
               </div>
 
               {/* Save to Vault Section */}
               <div style={{ background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '8px', padding: '0.8rem' }}>
-                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#cbd5e1', display: 'block', marginBottom: '0.4rem' }}>
-                  ⭐ Save to Favorites Vault
+                <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#cbd5e1', display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.4rem' }}>
+                  <Star className="w-3.5 h-3.5" style={{ color: '#fbbf24' }} aria-hidden="true" />
+                  <span>Save to Favorites Vault</span>
                 </span>
                 <div style={{ display: 'flex', gap: '0.4rem' }}>
                   <input
@@ -272,9 +338,19 @@ export function RecipeModal({
                     type="button"
                     className="btn btn-primary"
                     onClick={handleSaveToVault}
-                    style={{ fontSize: '0.82rem', whiteSpace: 'nowrap' }}
+                    style={{ fontSize: '0.82rem', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
                   >
-                    {savedSuccess ? '✅ Saved!' : '💾 Save'}
+                    {savedSuccess ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Saved!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Save</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -328,8 +404,9 @@ export function RecipeModal({
                             {item.name}
                           </span>
                         </div>
-                        <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-                          🎙️ {item.reciterId?.split('-')[0].replace('_', ' ')} · {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        <div style={{ fontSize: '0.74rem', color: '#94a3b8', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <Mic className="w-3 h-3" aria-hidden="true" />
+                          <span>{item.reciterId?.split('-')[0].replace('_', ' ')} · {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
 
@@ -337,9 +414,10 @@ export function RecipeModal({
                         type="button"
                         className="btn btn-primary"
                         onClick={() => handleRestoreSaved(item)}
-                        style={{ fontSize: '0.78rem', padding: '0.35rem 0.7rem', whiteSpace: 'nowrap' }}
+                        style={{ fontSize: '0.78rem', padding: '0.35rem 0.7rem', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
                       >
-                        🔄 Restore
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Restore</span>
                       </button>
                     </div>
                   ))}
@@ -384,8 +462,10 @@ export function RecipeModal({
                             {item.name}
                           </span>
                         </div>
-                        <div style={{ fontSize: '0.74rem', color: '#94a3b8' }}>
-                          Surah {item.surah}:{item.startAyat} · 🎙️ {item.reciterId?.split('-')[0].replace('_', ' ')}
+                        <div style={{ fontSize: '0.74rem', color: '#94a3b8', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                          <span>Surah {item.surah}:{item.startAyat} ·</span>
+                          <Mic className="w-3 h-3" aria-hidden="true" />
+                          <span>{item.reciterId?.split('-')[0].replace('_', ' ')}</span>
                         </div>
                       </div>
 
@@ -394,17 +474,19 @@ export function RecipeModal({
                           type="button"
                           className="btn btn-primary"
                           onClick={() => handleRestoreSaved(item)}
-                          style={{ fontSize: '0.78rem', padding: '0.35rem 0.7rem' }}
+                          style={{ fontSize: '0.78rem', padding: '0.35rem 0.7rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
                         >
-                          🔄 Restore
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Restore</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteFromVault(item.id)}
                           title="Delete from Vault"
-                          style={{ background: 'transparent', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', borderRadius: '6px', padding: '0.35rem 0.5rem', cursor: 'pointer' }}
+                          aria-label="Delete from Vault"
+                          style={{ background: 'transparent', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#ef4444', borderRadius: '6px', padding: '0.35rem 0.5rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
                         >
-                          🗑️
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -444,8 +526,9 @@ export function RecipeModal({
               />
 
               {importError && (
-                <div style={{ color: '#ef4444', fontSize: '0.78rem', padding: '0.4rem 0.6rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '6px' }}>
-                  ⚠️ {importError}
+                <div style={{ color: '#ef4444', fontSize: '0.78rem', padding: '0.4rem 0.6rem', background: 'rgba(239, 68, 68, 0.1)', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{importError}</span>
                 </div>
               )}
 

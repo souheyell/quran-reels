@@ -1,6 +1,7 @@
 import type { ReelConfig, Verse } from '../types'
 import { buildFont } from './reelRenderer'
 import { prepareText } from './textLayout'
+import { drawCachedStaticLayer } from './renderCache'
 
 export interface HolyPaperTheme {
   id: string
@@ -639,17 +640,21 @@ export function drawHolyQuranPaper(
 
   ctx.save()
 
-  // 1. Draw Full-Screen Realistic Holy Quran Parchment Paper
-  drawRealisticParchment(ctx, theme, width, height, scale)
-
-  // 2. Page Frame Dimensions
+  // 1 & 2 & 3. Cache full-screen parchment paper + ornate Madani Mushaf border
   const pageMarginX = Math.round(36 * scale)
   const pageMarginY = Math.round(44 * scale)
   const pageW = width - pageMarginX * 2
   const pageH = height - pageMarginY * 2
 
-  // 3. Draw Ornate Madani Mushaf Page Border & Ornaments
-  drawMadaniMushafBorder(ctx, theme, pageMarginX, pageMarginY, pageW, pageH, scale, surahName)
+  const paperCacheKey = `holy-paper:${themeName}:${width}x${height}:${surahName}`
+  const drawnFromCache = drawCachedStaticLayer(ctx, paperCacheKey, width, height, (layerCtx) => {
+    drawRealisticParchment(layerCtx, theme, width, height, scale)
+    drawMadaniMushafBorder(layerCtx, theme, pageMarginX, pageMarginY, pageW, pageH, scale, surahName)
+  })
+  if (!drawnFromCache) {
+    drawRealisticParchment(ctx, theme, width, height, scale)
+    drawMadaniMushafBorder(ctx, theme, pageMarginX, pageMarginY, pageW, pageH, scale, surahName)
+  }
 
   // 4. Content Area Layout
   const innerPadX = Math.round(52 * scale)

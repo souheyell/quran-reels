@@ -3556,6 +3556,116 @@
   color: #f1f5f9;
 }
 
+/* ── Target Destination & Branding Box ────────────────────────── */
+.bulk-branding-box {
+  background: rgba(8, 20, 36, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bulk-branding-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.bulk-branding-controls {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.bulk-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.bulk-subtext {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  font-weight: normal;
+}
+
+.bulk-branding-options {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+}
+
+.bulk-inline-field {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  font-family: var(--font-mono, monospace);
+  color: #cbd5e1;
+}
+
+.bulk-select-sm {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  color: #fff;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.bulk-slider {
+  width: 75px;
+  accent-color: #10b981;
+  cursor: pointer;
+}
+
+.bulk-val-tag {
+  color: #34d399;
+  font-weight: 600;
+  min-width: 32px;
+}
+
+.bulk-watermark-preview-pill {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.65rem;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.preview-label {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-family: var(--font-mono, monospace);
+}
+
+.preview-badge {
+  color: #ffffff;
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
 /* ── Queue Dashboard ─────────────────────────────────────────── */
 .bulk-queue-header {
   padding: 0.75rem 1.5rem;

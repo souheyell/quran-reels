@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { BookOpen, Sparkles, ScrollText, Upload, Loader2 } from 'lucide-react'
 import type { ReelConfig } from '../types'
 import { AESTHETIC_PRESETS, type ReelPreset } from '../lib/presets'
 import { POPULAR_EDITIONS } from '../api/quran'
@@ -117,7 +118,10 @@ export function StylePanel(props: StylePanelProps) {
       </div>
 
       {/* ── Quran Layout Format Mode Selector ── */}
-      <h2>📖 Quran Reel Presentation Mode</h2>
+      <h2>
+        <BookOpen className="w-4 h-4" aria-hidden="true" />
+        <span>Quran Reel Presentation Mode</span>
+      </h2>
       <div
         style={{
           display: 'grid',
@@ -134,25 +138,28 @@ export function StylePanel(props: StylePanelProps) {
           type="button"
           className={`btn btn-sm ${currentLayoutMode === 'calligraphy-overlay' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => props.onLayoutMode?.('calligraphy-overlay')}
-          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center' }}
+          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}
         >
-          ✨ Calligraphy
+          <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Calligraphy</span>
         </button>
         <button
           type="button"
           className={`btn btn-sm ${currentLayoutMode === 'mushaf-page' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => props.onLayoutMode?.('mushaf-page')}
-          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center' }}
+          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}
         >
-          📖 Printed Page
+          <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Printed Page</span>
         </button>
         <button
           type="button"
           className={`btn btn-sm ${currentLayoutMode === 'holy-quran-paper' ? 'btn-primary' : 'btn-outline'}`}
           onClick={() => props.onLayoutMode?.('holy-quran-paper')}
-          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center' }}
+          style={{ fontSize: '0.78rem', padding: '0.5rem 0.25rem', textAlign: 'center', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.3rem' }}
         >
-          📜 Holy Quran Paper
+          <ScrollText className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Holy Quran Paper</span>
         </button>
       </div>
 
@@ -167,8 +174,8 @@ export function StylePanel(props: StylePanelProps) {
             border: '1px solid rgba(197,155,39,0.4)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.6rem' }}>
-            <span style={{ fontSize: '1.2rem' }}>📜</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.6rem' }}>
+            <ScrollText className="w-5 h-5" style={{ color: '#fbbf24', flexShrink: 0 }} aria-hidden="true" />
             <div>
               <div style={{ fontWeight: 600, color: '#fbbf24', fontSize: '0.86rem' }}>
                 Holy Quran Paper Only
@@ -180,16 +187,16 @@ export function StylePanel(props: StylePanelProps) {
           </div>
 
           <label style={{ fontWeight: 600, color: '#fbbf24', fontSize: '0.82rem', display: 'block', marginTop: '0.5rem' }}>
-            🕌 Holy Paper Texture &amp; Style
+            Holy Paper Texture &amp; Style
             <select
               value={currentMushafTheme}
               onChange={(e) => props.onMushafTheme?.(e.target.value as ReelConfig['text']['mushafTheme'])}
               style={{ marginTop: '0.3rem', width: '100%', background: '#020b14', color: '#fbbf24', borderColor: '#f59e0b' }}
             >
-              <option value="madani-cream">📜 Medina Cream (Traditional Madani Mushaf)</option>
-              <option value="vintage-parchment">🏺 Antique Parchment Papyrus (Aged Manuscript)</option>
-              <option value="royal-ivory">👑 Royal Ivory &amp; Lapis (Illuminated Gold)</option>
-              <option value="obsidian-gold">🌙 Midnight Charcoal &amp; Gold (Dark Mode)</option>
+              <option value="madani-cream">Medina Cream (Traditional Madani Mushaf)</option>
+              <option value="vintage-parchment">Antique Parchment Papyrus (Aged Manuscript)</option>
+              <option value="royal-ivory">Royal Ivory &amp; Lapis (Illuminated Gold)</option>
+              <option value="obsidian-gold">Midnight Charcoal &amp; Gold (Dark Mode)</option>
             </select>
           </label>
 
@@ -239,15 +246,15 @@ export function StylePanel(props: StylePanelProps) {
           }}
         >
           <label style={{ fontWeight: 600, color: '#fbbf24', fontSize: '0.85rem' }}>
-            🕌 Mushaf Visual Style &amp; Theme
+            Mushaf Visual Style &amp; Theme
             <select
               value={currentMushafTheme}
               onChange={(e) => props.onMushafTheme?.(e.target.value as ReelConfig['text']['mushafTheme'])}
               style={{ marginTop: '0.3rem', background: '#020b14', color: '#fbbf24', borderColor: '#f59e0b' }}
             >
-              <option value="obsidian-gold">🌙 Obsidian &amp; Gold Noor (Sleek Dark Mode)</option>
-              <option value="madani-parchment">📜 Medina Parchment (Traditional Classical Mushaf)</option>
-              <option value="emerald-noor">🕌 Emerald &amp; Gold Velvet (Islamic Green)</option>
+              <option value="obsidian-gold">Obsidian &amp; Gold Noor (Sleek Dark Mode)</option>
+              <option value="madani-parchment">Medina Parchment (Traditional Classical Mushaf)</option>
+              <option value="emerald-noor">Emerald &amp; Gold Velvet (Islamic Green)</option>
             </select>
           </label>
 
@@ -357,9 +364,19 @@ export function StylePanel(props: StylePanelProps) {
             className="btn btn-xs btn-outline"
             onClick={() => fontInputRef.current?.click()}
             title="Upload custom font (.ttf, .otf, .woff2, .woff)"
-            style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem' }}
+            style={{ fontSize: '0.72rem', padding: '0.2rem 0.5rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
           >
-            {isUploadingFont ? '⏳ Loading…' : '📤 Upload Custom Font'}
+            {isUploadingFont ? (
+              <>
+                <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                <span>Loading…</span>
+              </>
+            ) : (
+              <>
+                <Upload className="w-3 h-3" aria-hidden="true" />
+                <span>Upload Custom Font</span>
+              </>
+            )}
           </button>
           <input
             ref={fontInputRef}

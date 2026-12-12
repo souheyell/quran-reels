@@ -9,13 +9,13 @@ interface EffectsPanelProps {
   onSpeed: (v: number) => void
 }
 
-const EFFECT_OPTIONS: Array<{ id: AtmosphericEffectType; label: string; icon: string }> = [
-  { id: 'none', label: 'None (Clean)', icon: '🚫' },
-  { id: 'fireflies', label: 'Golden Fireflies / Embers', icon: '✨' },
-  { id: 'slow-snow', label: 'Gentle Slow Snow', icon: '❄️' },
-  { id: 'dust-motes', label: 'Sunbeam Dust Motes', icon: '☀️' },
-  { id: 'stars', label: 'Twinkling Night Stars', icon: '🌌' },
-  { id: 'gentle-rain', label: 'Soothing Gentle Rain', icon: '🌧️' },
+const EFFECT_OPTIONS: Array<{ id: AtmosphericEffectType; label: string }> = [
+  { id: 'none', label: 'None (Clean)' },
+  { id: 'fireflies', label: 'Golden Fireflies / Embers' },
+  { id: 'slow-snow', label: 'Gentle Slow Snow' },
+  { id: 'dust-motes', label: 'Sunbeam Dust Motes' },
+  { id: 'stars', label: 'Twinkling Night Stars' },
+  { id: 'gentle-rain', label: 'Soothing Gentle Rain' },
 ]
 
 export function EffectsPanel({
@@ -40,7 +40,7 @@ export function EffectsPanel({
         >
           {EFFECT_OPTIONS.map((opt) => (
             <option key={opt.id} value={opt.id}>
-              {opt.icon} {opt.label}
+              {opt.label}
             </option>
           ))}
         </select>

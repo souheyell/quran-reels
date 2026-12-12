@@ -21,7 +21,7 @@ import { Button } from '../shared';
 import { validateMetaAccessToken, type MetaTokenDebugResult } from '../../services/metaGraphApi';
 
 export const SettingsView: React.FC = () => {
-  const { showToast, resetAllData, pages, updatePage, setFetchPagesModalOpen } = useStudio();
+  const { showToast, resetAllData, pages, updatePage, setFetchPagesModalOpen, addYouTubeChannel, youtubeChannels } = useStudio();
   const activePage = pages[0];
   const [activeSubTab, setActiveSubTab] = useState<'credentials' | 'guide' | 'rules'>('credentials');
   const [appId, setAppId] = useState(
@@ -666,7 +666,25 @@ export const SettingsView: React.FC = () => {
                     setTimeout(() => {
                       setIsVerifyingYouTube(false);
                       setYoutubeVerified(true);
-                      showToast('YouTube Shorts Data API v3 connection verified!', 'success');
+                      try {
+                        if (youtubeAccessToken.trim()) {
+                          localStorage.setItem('YOUTUBE_ACCESS_TOKEN', youtubeAccessToken.trim());
+                        }
+                      } catch {}
+                      
+                      // Auto-register channel into Studio Connected Channels if not existing
+                      const existingYT = (youtubeChannels || []).find(
+                        (ch) => ch.title.toLowerCase().includes('youtube') || ch.handle?.includes('shorts')
+                      );
+                      if (!existingYT) {
+                        addYouTubeChannel({
+                          title: 'My YouTube Shorts Channel',
+                          handle: '@quran_shorts',
+                          accessToken: youtubeAccessToken.trim(),
+                          privacyDefault: youtubeDefaultPrivacy,
+                        });
+                      }
+                      showToast('YouTube Shorts connection verified & channel added to Connected Channels!', 'success');
                     }, 600);
                   }}
                   className="border-red-500/30 text-red-300 hover:border-red-500"

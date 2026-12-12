@@ -4,7 +4,7 @@ import { POPULAR_EDITIONS, getReciterById } from '../api/quran'
 import { SURAHS_INDEX } from '../lib/bulkPacks'
 import { ReciterModal } from './ReciterModal'
 import { subscribeAudioProgress, type AudioProgressInfo } from '../lib/audioCache'
-import { ChevronDown, Sparkles } from 'lucide-react'
+import { ChevronDown, Sparkles, Lock, Unlock, Mic, Shuffle, Crown, Building2 } from 'lucide-react'
 
 interface VersePanelProps {
   verses: Verse[]
@@ -228,8 +228,19 @@ export function VersePanel({
                 className={`lock-toggle-chip ${lockCount ? 'locked' : ''}`}
                 onClick={() => onToggleLockCount(!lockCount)}
                 title={lockCount ? 'Lock ayahs count during discovery' : 'Unlock ayahs count'}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
               >
-                {lockCount ? '🔒 Lock' : '🔓 Count'}
+                {lockCount ? (
+                  <>
+                    <Lock className="w-3 h-3" aria-hidden="true" />
+                    <span>Lock</span>
+                  </>
+                ) : (
+                  <>
+                    <Unlock className="w-3 h-3" aria-hidden="true" />
+                    <span>Count</span>
+                  </>
+                )}
               </button>
             </div>
             <div className="stepper-input-group">
@@ -303,9 +314,10 @@ export function VersePanel({
                 className="btn"
                 onClick={() => audioFileInputRef.current?.click()}
                 title="Upload custom audio recitation or voiceover"
-                style={{ padding: '0.45rem 0.65rem' }}
+                style={{ padding: '0.45rem 0.65rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}
               >
-                🎙️ Audio
+                <Mic className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Audio</span>
               </button>
             </>
           )}
@@ -324,8 +336,10 @@ export function VersePanel({
                 onClick={() => onRandomizeReciter()}
                 disabled={loading}
                 title="Shuffle random Qari"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
               >
-                🎲 Shuffle
+                <Shuffle className="w-3 h-3" aria-hidden="true" />
+                <span>Shuffle</span>
               </button>
             )}
             <button
@@ -333,8 +347,19 @@ export function VersePanel({
               className={`btn btn-xs chip-lock ${lockReciter ? 'locked' : ''}`}
               onClick={() => onToggleLockReciter(!lockReciter)}
               title={lockReciter ? 'Lock chosen Qari during discovery' : 'Unlock Qari to discover other reciters'}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}
             >
-              {lockReciter ? '🔒 Locked' : '🔓 Unlocked'}
+              {lockReciter ? (
+                <>
+                  <Lock className="w-3 h-3" aria-hidden="true" />
+                  <span>Locked</span>
+                </>
+              ) : (
+                <>
+                  <Unlock className="w-3 h-3" aria-hidden="true" />
+                  <span>Unlocked</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -348,11 +373,13 @@ export function VersePanel({
         >
           <div className="active-reciter-left">
             <span className="active-reciter-avatar">
-              {currentReciterObj?.category === 'haramain'
-                ? '🕋'
-                : currentReciterObj?.category === 'golden-age'
-                  ? '👑'
-                  : '✨'}
+              {currentReciterObj?.category === 'haramain' ? (
+                <Building2 className="w-4 h-4" aria-hidden="true" />
+              ) : currentReciterObj?.category === 'golden-age' ? (
+                <Crown className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+              )}
             </span>
             <div className="active-reciter-names">
               <span className="active-reciter-name-en">{currentReciterDisplayName}</span>

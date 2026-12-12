@@ -1,4 +1,18 @@
 import { useState, useRef, useEffect } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import {
+  Sparkles,
+  Star,
+  Building2,
+  Crown,
+  Radio,
+  Mic,
+  ScrollText,
+  Plus,
+  X,
+  Search,
+  Save,
+} from 'lucide-react'
 import type { Reciter, ReciterCategory } from '../types'
 import {
   ALL_RECITERS,
@@ -21,15 +35,15 @@ interface ReciterModalProps {
 
 type TabType = 'all' | 'favorites' | ReciterCategory | 'custom'
 
-const TAB_LABELS: Array<{ id: TabType; label: string; icon: string }> = [
-  { id: 'all', label: 'All Reciters', icon: '✨' },
-  { id: 'favorites', label: 'My Library', icon: '⭐' },
-  { id: 'haramain', label: 'Haramain Imams', icon: '🕋' },
-  { id: 'golden-age', label: 'Golden Age', icon: '👑' },
-  { id: 'contemporary', label: 'Contemporary', icon: '🌟' },
-  { id: 'mujawwad', label: 'Mujawwad', icon: '🎙️' },
-  { id: 'warsh', label: 'Warsh & Qalun', icon: '📜' },
-  { id: 'custom', label: 'Add Custom', icon: '➕' },
+const TAB_LABELS: Array<{ id: TabType; label: string; Icon: LucideIcon }> = [
+  { id: 'all', label: 'All Reciters', Icon: Sparkles },
+  { id: 'favorites', label: 'My Library', Icon: Star },
+  { id: 'haramain', label: 'Haramain Imams', Icon: Building2 },
+  { id: 'golden-age', label: 'Golden Age', Icon: Crown },
+  { id: 'contemporary', label: 'Contemporary', Icon: Radio },
+  { id: 'mujawwad', label: 'Mujawwad', Icon: Mic },
+  { id: 'warsh', label: 'Warsh & Qalun', Icon: ScrollText },
+  { id: 'custom', label: 'Add Custom', Icon: Plus },
 ]
 
 export function ReciterModal({
@@ -158,10 +172,11 @@ export function ReciterModal({
         <div className="reciter-modal-header">
           <div className="reciter-header-info">
             <h2 className="reciter-modal-title">
-              <span className="reciter-title-icon">🎙️</span> Quran Reciters Library (مكتبة القراء)
+              <Mic className="reciter-title-icon w-5 h-5" aria-hidden="true" />
+              <span>Quran Reciters Library (مكتبة القراء)</span>
             </h2>
             <p className="reciter-modal-sub">
-              Browse 50+ classical & contemporary reciters, preview voices, and curate your library
+              Browse 50+ classical &amp; contemporary reciters, preview voices, and curate your library
             </p>
           </div>
           <button
@@ -169,15 +184,16 @@ export function ReciterModal({
             className="reciter-close-btn"
             onClick={onClose}
             title="Close reciters library"
+            aria-label="Close reciters library"
           >
-            ✕
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Search Bar */}
         <div className="reciter-search-row">
           <div className="reciter-search-input-wrap">
-            <span className="search-icon-prefix">🔍</span>
+            <Search className="search-icon-prefix w-4 h-4" aria-hidden="true" />
             <input
               type="search"
               placeholder="Search by Qari name in English or Arabic (e.g. Alafasy, المنشاوي, Sudais, Dosari)..."
@@ -191,8 +207,9 @@ export function ReciterModal({
                 type="button"
                 className="search-clear-btn"
                 onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
               >
-                ✕
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -200,24 +217,25 @@ export function ReciterModal({
 
         {/* Category Filter Tabs */}
         <div className="reciter-category-tabs">
-          {TAB_LABELS.map((tab) => {
+          {TAB_LABELS.map(({ id, label, Icon }) => {
             const count =
-              tab.id === 'favorites'
+              id === 'favorites'
                 ? favoriteIds.length
-                : tab.id === 'all'
+                : id === 'all'
                   ? ALL_RECITERS.length + customReciters.length
-                  : tab.id === 'custom'
+                  : id === 'custom'
                     ? customReciters.length
-                    : ALL_RECITERS.filter((r) => r.category === tab.id).length
+                    : ALL_RECITERS.filter((r) => r.category === id).length
 
             return (
               <button
-                key={tab.id}
+                key={id}
                 type="button"
-                className={`reciter-tab-btn ${activeTab === tab.id ? 'active' : ''}`}
-                onClick={() => setActiveTab(tab.id)}
+                className={`reciter-tab-btn ${activeTab === id ? 'active' : ''}`}
+                onClick={() => setActiveTab(id)}
               >
-                <span>{tab.icon}</span> {tab.label}
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{label}</span>
                 <span className="reciter-tab-count">{count}</span>
               </button>
             )
@@ -228,7 +246,10 @@ export function ReciterModal({
         <div className="reciter-modal-content">
           {activeTab === 'custom' ? (
             <form className="custom-reciter-form" onSubmit={handleAddCustomReciter}>
-              <h3 className="custom-form-title">➕ Add Custom EveryAyah Reciter</h3>
+              <h3 className="custom-form-title" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Add Custom EveryAyah Reciter</span>
+              </h3>
               <p className="custom-form-desc">
                 Add any reciter folder available on EveryAyah.com (e.g. <code>Husary_128kbps</code>, <code>Ghamadi_40kbps</code>, <code>AbdulSamad_64kbps_QuranExplorer.Com</code>).
               </p>
@@ -283,17 +304,18 @@ export function ReciterModal({
               </div>
 
               <div className="custom-form-actions">
-                <button type="submit" className="btn btn-export-primary">
-                  💾 Save & Select Reciter
+                <button type="submit" className="btn btn-export-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Save className="w-4 h-4" aria-hidden="true" />
+                  <span>Save &amp; Select Reciter</span>
                 </button>
               </div>
             </form>
           ) : recitersList.length === 0 ? (
             <div className="reciter-empty-state">
-              <span className="empty-state-icon">🔍</span>
+              <Search className="empty-state-icon w-8 h-8" aria-hidden="true" />
               <p className="empty-state-text">
                 {activeTab === 'favorites'
-                  ? 'Your reciter library is empty. Click the ⭐ star on any Qari to add them!'
+                  ? 'Your reciter library is empty. Click the star on any Qari to add them!'
                   : 'No reciters found matching your search query.'}
               </p>
               {searchQuery && (
@@ -322,13 +344,15 @@ export function ReciterModal({
                     <div className="reciter-card-top">
                       <div className="reciter-avatar-wrap">
                         <span className="reciter-avatar-icon">
-                          {reciter.category === 'haramain'
-                            ? '🕋'
-                            : reciter.category === 'golden-age'
-                              ? '👑'
-                              : reciter.category === 'mujawwad'
-                                ? '🎙️'
-                                : '✨'}
+                          {reciter.category === 'haramain' ? (
+                            <Building2 className="w-4 h-4" aria-hidden="true" />
+                          ) : reciter.category === 'golden-age' ? (
+                            <Crown className="w-4 h-4" aria-hidden="true" />
+                          ) : reciter.category === 'mujawwad' ? (
+                            <Mic className="w-4 h-4" aria-hidden="true" />
+                          ) : (
+                            <Sparkles className="w-4 h-4" aria-hidden="true" />
+                          )}
                         </span>
                       </div>
 

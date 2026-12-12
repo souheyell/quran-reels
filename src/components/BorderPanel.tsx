@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+import { Ban, Sparkles, Frame, Crown, Film } from 'lucide-react'
 import type { BorderType } from '../types'
 
 interface BorderPanelProps {
@@ -9,12 +11,12 @@ interface BorderPanelProps {
   onOpacity: (opacity: number) => void
 }
 
-const BORDER_OPTIONS: Array<{ id: BorderType; label: string; icon: string; desc: string }> = [
-  { id: 'none', label: 'None', icon: '⏹️', desc: 'No decorative frame' },
-  { id: 'gilded-corners', label: 'Gilded Corners', icon: '🌟', desc: 'Arabesque Ottoman floral filigree' },
-  { id: 'islamic-geometric', label: 'Geometric Frame', icon: '🕌', desc: 'Andalusian double gold line & stars' },
-  { id: 'royal-arch', label: 'Royal Arch', icon: '👑', desc: 'Moorish horseshoe arch centerpiece' },
-  { id: 'vignette-feather', label: 'Vignette', icon: '🎬', desc: 'Cinematic edge focus shadow' },
+const BORDER_OPTIONS: Array<{ id: BorderType; label: string; Icon: LucideIcon; desc: string }> = [
+  { id: 'none', label: 'None', Icon: Ban, desc: 'No decorative frame' },
+  { id: 'gilded-corners', label: 'Gilded Corners', Icon: Sparkles, desc: 'Arabesque Ottoman floral filigree' },
+  { id: 'islamic-geometric', label: 'Geometric Frame', Icon: Frame, desc: 'Andalusian double gold line & stars' },
+  { id: 'royal-arch', label: 'Royal Arch', Icon: Crown, desc: 'Moorish horseshoe arch centerpiece' },
+  { id: 'vignette-feather', label: 'Vignette', Icon: Film, desc: 'Cinematic edge focus shadow' },
 ]
 
 const QUICK_COLORS = [
@@ -39,18 +41,20 @@ export function BorderPanel({
       <h2>Islamic Borders & Arabesque Frames</h2>
 
       <div className="motion-grid" style={{ marginBottom: '0.8rem' }}>
-        {BORDER_OPTIONS.map((opt) => (
+        {BORDER_OPTIONS.map(({ id, label, Icon, desc }) => (
           <button
-            key={opt.id}
+            key={id}
             type="button"
-            className={`motion-card ${borderType === opt.id ? 'active' : ''}`}
-            onClick={() => onBorderType(opt.id)}
-            title={opt.desc}
+            className={`motion-card ${borderType === id ? 'active' : ''}`}
+            onClick={() => onBorderType(id)}
+            title={desc}
           >
-            <span className="motion-icon">{opt.icon}</span>
+            <span className="motion-icon">
+              <Icon className="w-4 h-4" aria-hidden="true" />
+            </span>
             <div className="motion-info">
-              <span className="motion-title">{opt.label}</span>
-              <span className="motion-desc">{opt.desc}</span>
+              <span className="motion-title">{label}</span>
+              <span className="motion-desc">{desc}</span>
             </div>
           </button>
         ))}

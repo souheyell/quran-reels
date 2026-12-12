@@ -115,17 +115,24 @@ export interface TikTokAccount {
   avatarUrl?: string;
   accessToken?: string;
   status: 'CONNECTED' | 'EXPIRED' | 'DISCONNECTED';
+  queuedCount?: number;
+  publishedTodayCount?: number;
+  totalPublished?: number;
 }
 
 export interface YouTubeChannel {
   id: string;
   title: string;
   customUrl?: string;
+  handle?: string;
   subscriberCount?: number;
   avatarUrl?: string;
   status: 'CONNECTED' | 'DISCONNECTED';
   accessToken?: string;
   privacyDefault: 'public' | 'unlisted' | 'private';
+  queuedCount?: number;
+  publishedTodayCount?: number;
+  totalPublished?: number;
 }
 
 export type ActivityType = 'PUBLISHED' | 'UPLOADING' | 'SCHEDULED' | 'FAILED' | 'VALIDATED';

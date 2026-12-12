@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+import { CircleDot, Minus, Hourglass, Timer } from 'lucide-react'
 import type { CountdownConfig, CountdownStyle } from '../types'
 
 interface CountdownPanelProps {
@@ -10,29 +12,29 @@ interface CountdownPanelProps {
   onOpacityChange: (opacity: number) => void
 }
 
-const COUNTDOWN_STYLES: { id: CountdownStyle; name: string; icon: string; desc: string }[] = [
+const COUNTDOWN_STYLES: { id: CountdownStyle; name: string; Icon: LucideIcon; desc: string }[] = [
   {
     id: 'glowing-ring',
     name: 'Glowing Ring',
-    icon: '⭕',
+    Icon: CircleDot,
     desc: 'Circular neon countdown arc with remaining seconds',
   },
   {
     id: 'top-bar',
     name: 'Top Progress Bar',
-    icon: '📏',
+    Icon: Minus,
     desc: 'Edge-to-edge sleek gradient progress bar at the top',
   },
   {
     id: 'digital-pill',
     name: 'Digital Pill',
-    icon: '⏳',
+    Icon: Hourglass,
     desc: 'Glassmorphism timer badge with live countdown',
   },
   {
     id: 'minimal-clock',
     name: 'Minimal Clock',
-    icon: '⏱️',
+    Icon: Timer,
     desc: 'Clean high-contrast digital clock typography',
   },
 ]
@@ -58,7 +60,10 @@ export function CountdownPanel({
   return (
     <section className="panel" id="countdown-panel">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
-        <h2 style={{ margin: 0 }}>⏱️ Visual Countdown Timer</h2>
+        <h2 style={{ margin: 0 }}>
+          <Timer className="w-4 h-4" aria-hidden="true" />
+          <span>Visual Countdown Timer</span>
+        </h2>
         <label className="toggle-switch-label" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
           <input
             id="countdown-toggle"
@@ -84,13 +89,13 @@ export function CountdownPanel({
               Countdown Style
             </span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.45rem' }}>
-              {COUNTDOWN_STYLES.map((st) => (
+              {COUNTDOWN_STYLES.map(({ id, name, Icon, desc }) => (
                 <button
-                  key={st.id}
+                  key={id}
                   type="button"
-                  className={`chip ${activeStyle === st.id ? 'active' : ''}`}
-                  onClick={() => onStyleChange(st.id)}
-                  title={st.desc}
+                  className={`chip ${activeStyle === id ? 'active' : ''}`}
+                  onClick={() => onStyleChange(id)}
+                  title={desc}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -100,11 +105,12 @@ export function CountdownPanel({
                     height: 'auto',
                   }}
                 >
-                  <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                    {st.icon} {st.name}
+                  <span style={{ fontWeight: 600, fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{name}</span>
                   </span>
                   <span style={{ fontSize: '0.72rem', color: '#94a3b8', marginTop: '0.2rem', lineHeight: 1.2 }}>
-                    {st.desc}
+                    {desc}
                   </span>
                 </button>
               ))}

@@ -15,7 +15,7 @@ import { useStudio } from '../../context/StudioContext';
 import type { ActiveNavTab } from '../../types';
 
 export const SideNavBar: React.FC = () => {
-  const { activeTab, setActiveTab, reels, batches, pages } = useStudio();
+  const { activeTab, setActiveTab, reels, batches, pages, youtubeChannels = [] } = useStudio();
 
   const queuedCount = reels.filter((r) => r.status === 'READY' || r.status === 'UPLOADING').length;
   const activeBatchesCount = batches.filter((b) => b.status === 'ACTIVE').length;
@@ -88,14 +88,14 @@ export const SideNavBar: React.FC = () => {
       ],
     },
     {
-      title: 'META PLATFORM',
+      title: 'CHANNELS & PLATFORMS',
       items: [
         {
           id: 'pages',
-          label: 'Facebook Pages',
+          label: 'Connected Channels',
           icon: <Share2 className="w-4 h-4" />,
-          badge: tokenWarning ? '⚠ Alert' : undefined,
-          badgeColor: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+          badge: tokenWarning ? '⚠ Alert' : (pages.length + (youtubeChannels?.length || 0)) > 0 ? `${pages.length + (youtubeChannels?.length || 0)}` : undefined,
+          badgeColor: tokenWarning ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-primary/20 text-primary border border-primary/30',
         },
         {
           id: 'settings',
